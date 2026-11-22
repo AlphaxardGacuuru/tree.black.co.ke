@@ -12,6 +12,7 @@ export type User = {
 
 export type Auth = {
     user: User;
+    can_view_user_logins: boolean;
 };
 
 export type TwoFactorSetupData = {

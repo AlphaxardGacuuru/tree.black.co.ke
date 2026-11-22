@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminUserLoginController;
 use App\Http\Controllers\Auth\SocialiteController;
 use App\Http\Controllers\FamilyRelationshipController;
 use App\Http\Controllers\InvitationRedeemController;
@@ -30,5 +31,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('family-relationships/share-link', [FamilyRelationshipController::class, 'shareLink'])
         ->name('family-relationships.share-link');
 });
+
+Route::middleware(['auth', 'verified', 'can:viewUserLogins'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('logins', [AdminUserLoginController::class, 'index'])
+            ->name('logins.index');
+    });
 
 require __DIR__.'/settings.php';

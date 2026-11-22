@@ -6,9 +6,11 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -32,6 +34,12 @@ class User extends Authenticatable
     public const AVATAR_UPLOAD_DIRECTORY = 'avatars/uploads';
 
     /**
+     * How long last_active_at may lag behind, so an active user only costs
+     * one write every few minutes (see TrackUserActivity).
+     */
+    public const ACTIVITY_INTERVAL_MINUTES = 5;
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -42,6 +50,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'last_active_at' => 'datetime',
         ];
     }
 
@@ -69,5 +78,68 @@ class User extends Authenticatable
     {
         return Str::of((string) $this->getRawOriginal('avatar'))
             ->startsWith(static::AVATAR_UPLOAD_DIRECTORY.'/');
+    }
+
+    public function logins(): HasMany
+    {
+        return $this->hasMany(UserLogin::class);
+    }
+
+    /**
+     * Users whose name or email contains $term, grouped so it can be
+     * combined with other conditions.
+     */
+    public function scopeSearch(Builder $query, string $term): Builder
+    {
+        return $query->where(fn (Builder $query) => $query
+            ->where('name', 'like', "%{$term}%")
+            ->orWhere('email', 'like', "%{$term}%"));
+    }
+
+    /**
+     * Note that the user is using the app, at most once every
+     * ACTIVITY_INTERVAL_MINUTES. Leaves updated_at alone, since nothing
+     * about the account itself changed.
+     */
+    public function markActive(): void
+    {
+        if ($this->last_active_at?->gt(now()->subMinutes(self::ACTIVITY_INTERVAL_MINUTES))) {
+            return;
+        }
+
+        static::withoutTimestamps(fn () => $this
+            ->forceFill(['last_active_at' => now()])
+            ->saveQuietly());
+    }
+
+    /**
+     * Users who used the app in the last day, week and month. Tree has no
+     * seeded accounts to leave out, so every user counts.
+     *
+     * @return array{day: int, week: int, month: int}
+     */
+    public static function activeCounts(): array
+    {
+        $counts = static::query()
+            ->toBase()
+            ->selectRaw('SUM(CASE WHEN last_active_at >= ? THEN 1 ELSE 0 END) as day', [now()->subDay()])
+            ->selectRaw('SUM(CASE WHEN last_active_at >= ? THEN 1 ELSE 0 END) as week', [now()->subWeek()])
+            ->selectRaw('SUM(CASE WHEN last_active_at >= ? THEN 1 ELSE 0 END) as month', [now()->subMonth()])
+            ->first();
+
+        return [
+            'day' => (int) $counts->day,
+            'week' => (int) $counts->week,
+            'month' => (int) $counts->month,
+        ];
+    }
+
+    /**
+     * The admin pages are open to the configured admin email only (see
+     * config/admin.php).
+     */
+    public function isAdmin(): bool
+    {
+        return $this->email === config('admin.email');
     }
 }

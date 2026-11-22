@@ -1,5 +1,5 @@
-import { Link } from "@inertiajs/react"
-import { Network } from "lucide-react"
+import { Link, usePage } from "@inertiajs/react"
+import { LogIn, Network } from "lucide-react"
 import AppLogo from "@/components/app-logo"
 import { NavFooter } from "@/components/nav-footer"
 import { NavMain } from "@/components/nav-main"
@@ -24,9 +24,24 @@ export const mainNavItems: NavItem[] = [
 	},
 ]
 
+// Only shown to the admin (see the viewUserLogins gate)
+const adminNavItems: NavItem[] = [
+	{
+		title: "Logins",
+		href: "/admin/logins",
+		icon: LogIn,
+	},
+]
+
 const footerNavItems: NavItem[] = []
 
 export function AppSidebar() {
+	const { auth } = usePage().props
+
+	const navItems = auth.can_view_user_logins
+		? [...mainNavItems, ...adminNavItems]
+		: mainNavItems
+
 	return (
 		<Sidebar
 			side="right"
@@ -51,7 +66,7 @@ export function AppSidebar() {
 			</SidebarHeader>
 
 			<SidebarContent>
-				<NavMain items={mainNavItems} />
+				<NavMain items={navItems} />
 			</SidebarContent>
 
 			<SidebarFooter>
