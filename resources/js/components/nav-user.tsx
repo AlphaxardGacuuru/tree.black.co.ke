@@ -1,58 +1,95 @@
-import { usePage } from '@inertiajs/react';
-import { ChevronsUpDown } from 'lucide-react';
+import { Link, router, usePage } from "@inertiajs/react"
+import { LogOut, Settings } from "lucide-react"
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-    useSidebar,
-} from '@/components/ui/sidebar';
-import { UserInfo } from '@/components/user-info';
-import { UserMenuContent } from '@/components/user-menu-content';
-import { useIsMobile } from '@/hooks/use-mobile';
+	SidebarMenu,
+	SidebarMenuButton,
+	SidebarMenuItem,
+	SidebarSeparator,
+	useSidebar,
+} from "@/components/ui/sidebar"
+import { UserInfo } from "@/components/user-info"
+import { useMobileNavigation } from "@/hooks/use-mobile-navigation"
+import { logout } from "@/routes"
+import { edit } from "@/routes/profile"
 
+/**
+ * Lines a 16px icon row up with the 32px avatar in NavUser: the extra
+ * left padding centres the icon under the avatar and the wider gap starts
+ * the text where the user's name starts. Collapsed, the sidebar's own
+ * icon-mode padding takes over.
+ */
+export const AVATAR_ALIGNED_ITEM = "pl-4 gap-4"
+
+/**
+ * The signed-in user and their account links, laid out in the sidebar
+ * footer rather than behind a menu.
+ */
 export function NavUser() {
-    const { auth } = usePage().props;
-    const { state } = useSidebar();
-    const isMobile = useIsMobile();
+	const { auth } = usePage().props
+	const { isMobile, setOpenMobile } = useSidebar()
+	const cleanup = useMobileNavigation()
 
-    if (!auth.user) {
-        return null;
-    }
+	if (!auth.user) {
+		return null
+	}
 
-    return (
-        <SidebarMenu>
-            <SidebarMenuItem>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <SidebarMenuButton
-                            size="lg"
-                            className="group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent"
-                            data-test="sidebar-menu-button"
-                        >
-                            <UserInfo user={auth.user} />
-                            <ChevronsUpDown className="ml-auto size-4" />
-                        </SidebarMenuButton>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-                        align="end"
-                        side={
-                            isMobile
-                                ? 'bottom'
-                                : state === 'collapsed'
-                                  ? 'left'
-                                  : 'bottom'
-                        }
-                    >
-                        <UserMenuContent user={auth.user} />
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </SidebarMenuItem>
-        </SidebarMenu>
-    );
+	function closeMobileSidebar(): void {
+		if (isMobile) {
+			setOpenMobile(false)
+		}
+	}
+
+	function handleLogout(): void {
+		cleanup()
+		router.flushAll()
+	}
+
+	return (
+		<SidebarMenu>
+			<SidebarSeparator className="mx-0" />
+			<SidebarMenuItem>
+				<SidebarMenuButton
+					asChild
+					tooltip="Settings"
+					className={AVATAR_ALIGNED_ITEM}>
+					<Link
+						href={edit()}
+						prefetch
+						onClick={closeMobileSidebar}>
+						<Settings />
+						<span>Settings</span>
+					</Link>
+				</SidebarMenuButton>
+			</SidebarMenuItem>
+			<SidebarMenuItem>
+				<SidebarMenuButton
+					asChild
+					tooltip="Log out"
+					className={AVATAR_ALIGNED_ITEM}>
+					<Link
+						href={logout()}
+						as="button"
+						onClick={handleLogout}
+						data-test="logout-button">
+						<LogOut />
+						<span>Log out</span>
+					</Link>
+				</SidebarMenuButton>
+			</SidebarMenuItem>
+			<SidebarMenuItem>
+				<SidebarMenuButton
+					asChild
+					size="lg"
+					tooltip={auth.user.name}
+					className="text-sidebar-accent-foreground hover:bg-transparent active:bg-transparent">
+					<div>
+						<UserInfo
+							user={auth.user}
+							showEmail={true}
+						/>
+					</div>
+				</SidebarMenuButton>
+			</SidebarMenuItem>
+		</SidebarMenu>
+	)
 }

@@ -7,6 +7,7 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from "@/components/ui/sidebar"
+import { AVATAR_ALIGNED_ITEM } from "@/components/nav-user"
 import { useCurrentUrl } from "@/hooks/use-current-url"
 import type { NavItem } from "@/types"
 
@@ -37,7 +38,8 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
 						<SidebarMenuButton
 							asChild
 							isActive={isCurrentOrParentUrl(item.href)}
-							tooltip={{ children: item.title }}>
+							tooltip={{ children: item.title }}
+							className={AVATAR_ALIGNED_ITEM}>
 							<Link
 								href={item.href}
 								onClick={closeSidebar}>
