@@ -47,6 +47,7 @@ class HandleInertiaRequests extends Middleware
                     'two_factor_enabled' => $user->two_factor_confirmed_at !== null,
                 ] : null,
                 'can_view_user_logins' => (bool) $user?->can('viewUserLogins'),
+                'can_view_referrals' => (bool) $user?->can('viewReferrals'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

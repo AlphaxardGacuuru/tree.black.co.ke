@@ -6,6 +6,7 @@ use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\FamilyRelationship;
 use App\Models\Invitation;
+use App\Models\Referral;
 use App\Models\User;
 use App\Services\FamilyRelationshipTypeResolver;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return DB::transaction(function () use ($input) {
+        $user = DB::transaction(function () use ($input) {
             $user = User::create([
                 'name' => $input['name'],
                 'email' => $input['email'],
@@ -81,5 +82,11 @@ class CreateNewUser implements CreatesNewUsers
 
             return $user;
         });
+
+        // After the transaction, so the referrer's email only goes out for
+        // an account that was actually saved.
+        Referral::record(request()->session()->pull(Referral::SESSION_KEY), $user);
+
+        return $user;
     }
 }

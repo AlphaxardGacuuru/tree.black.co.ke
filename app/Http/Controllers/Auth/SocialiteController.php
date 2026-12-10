@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Referral;
 use App\Services\SocialiteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,6 +35,11 @@ class SocialiteController extends Controller
         }
 
         $user = $this->socialiteService->resolveUser($googleUser);
+
+        // Only a brand new account can be referred.
+        if ($user->wasRecentlyCreated) {
+            Referral::record($request->session()->pull(Referral::SESSION_KEY), $user);
+        }
 
         auth()->login($user, true);
         $request->session()->regenerate();

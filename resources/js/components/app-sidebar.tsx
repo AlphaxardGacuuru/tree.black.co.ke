@@ -1,5 +1,5 @@
 import { Link, usePage } from "@inertiajs/react"
-import { LogIn, Network } from "lucide-react"
+import { LogIn, Network, UserPlus } from "lucide-react"
 import AppLogo from "@/components/app-logo"
 import { NavFooter } from "@/components/nav-footer"
 import { NavMain } from "@/components/nav-main"
@@ -25,22 +25,29 @@ export const mainNavItems: NavItem[] = [
 ]
 
 // Only shown to the admin (see the viewUserLogins gate)
-const adminNavItems: NavItem[] = [
-	{
-		title: "Logins",
-		href: "/admin/logins",
-		icon: LogIn,
-	},
-]
+const loginsNavItem: NavItem = {
+	title: "Logins",
+	href: "/admin/logins",
+	icon: LogIn,
+}
+
+// Only shown to the admin (see the viewReferrals gate)
+const referralsNavItem: NavItem = {
+	title: "Referrals",
+	href: "/admin/referrals",
+	icon: UserPlus,
+}
 
 const footerNavItems: NavItem[] = []
 
 export function AppSidebar() {
 	const { auth } = usePage().props
 
-	const navItems = auth.can_view_user_logins
-		? [...mainNavItems, ...adminNavItems]
-		: mainNavItems
+	const navItems = [
+		...mainNavItems,
+		...(auth.can_view_user_logins ? [loginsNavItem] : []),
+		...(auth.can_view_referrals ? [referralsNavItem] : []),
+	]
 
 	return (
 		<Sidebar

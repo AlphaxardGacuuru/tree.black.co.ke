@@ -28,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         Gate::define('viewUserLogins', fn (User $user): bool => $user->isAdmin());
+        Gate::define('viewReferrals', fn (User $user): bool => $user->isAdmin());
     }
 
     /**
