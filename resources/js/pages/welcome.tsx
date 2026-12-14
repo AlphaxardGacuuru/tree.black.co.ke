@@ -7,8 +7,15 @@ import {
 	Network,
 	ShieldCheck,
 	Sparkles,
+	UserRound,
 } from "lucide-react"
+import { useState } from "react"
 import AppLogo from "@/components/app-logo"
+import FamilyGroup from "@/components/family-group"
+import FamilyMemberCard from "@/components/family-member-card"
+import LegalLinks from "@/components/legal/legal-links"
+import { Button } from "@/components/ui/button"
+import { PlaceholderPattern } from "@/components/ui/placeholder-pattern"
 import { dashboard, login, register } from "@/routes"
 import { ScrollToTopButton } from "@/components/scroll-to-top-button"
 
@@ -42,6 +49,168 @@ const features: FeatureItem[] = [
 		icon: ShieldCheck,
 	},
 ]
+
+type GenerationItem = {
+	title: string
+	caption: string
+	image: string
+}
+
+const generations: GenerationItem[] = [
+	{
+		title: "Great Grandparents",
+		caption: "The roots that started it all.",
+		image: "/images/generations/great-grandparents.jpg",
+	},
+	{
+		title: "Grandparents",
+		caption: "Keepers of stories and wisdom.",
+		image: "/images/generations/grandparents.jpg",
+	},
+	{
+		title: "Parents",
+		caption: "Carrying the legacy forward.",
+		image: "/images/generations/parents.jpg",
+	},
+	{
+		title: "Children",
+		caption: "The next branch of the tree.",
+		image: "/images/generations/children.jpg",
+	},
+]
+
+type SnapshotMember = {
+	name: string
+	relationship: string
+}
+
+type SnapshotGroup = {
+	title: string
+	members: SnapshotMember[]
+}
+
+// Sample rows laid out the same way as the dashboard tree
+const snapshotRows: SnapshotGroup[][] = [
+	[
+		{
+			title: "Parents",
+			members: [
+				{ name: "Joseph Kamau", relationship: "Father" },
+				{ name: "Grace Wanjiru", relationship: "Mother" },
+			],
+		},
+	],
+	[
+		{
+			title: "Brothers",
+			members: [{ name: "Brian Mwangi", relationship: "Brother" }],
+		},
+		{
+			title: "You",
+			members: [{ name: "Daniel Njoroge", relationship: "You" }],
+		},
+		{
+			title: "Sisters",
+			members: [{ name: "Faith Wambui", relationship: "Sister" }],
+		},
+	],
+	[
+		{
+			title: "Sons",
+			members: [{ name: "Ethan Kamau", relationship: "Son" }],
+		},
+		{
+			title: "Daughters",
+			members: [{ name: "Amani Njeri", relationship: "Daughter" }],
+		},
+	],
+]
+
+/**
+ * A scaled-down copy of the dashboard's family tree panel, built from the
+ * same components so the preview matches what members actually see.
+ */
+function TreeSnapshot() {
+	return (
+		<div
+			aria-hidden
+			inert
+			className="w-fit [zoom:0.28] sm:[zoom:0.45]">
+			<section className="relative flex flex-col rounded-xl border p-4">
+				<PlaceholderPattern className="pointer-events-none absolute inset-0 size-full stroke-neutral-900/5 dark:stroke-neutral-100/5" />
+				<PlaceholderPattern className="pointer-events-none absolute inset-0 size-full -scale-x-100 stroke-neutral-900/5 dark:stroke-neutral-100/5" />
+				<div className="flex items-end justify-between gap-3">
+					<h1 className="text-3xl font-light">Family Tree</h1>
+					<div className="flex items-center gap-2">
+						<Button>Invite Member</Button>
+						<Button variant="outline">Add Relationship</Button>
+					</div>
+				</div>
+				<div className="my-6 flex flex-col items-center gap-8 pt-4">
+					{snapshotRows.map((row, index) => (
+						<div
+							key={index}
+							className="flex items-center justify-center gap-8">
+							{row.map((group) => (
+								<FamilyGroup
+									key={group.title}
+									title={group.title}>
+									{group.members.map((member) => (
+										<FamilyMemberCard
+											key={member.name}
+											name={member.name}
+											relationship={member.relationship}
+											isCurrentUser={member.relationship === "You"}
+										/>
+									))}
+								</FamilyGroup>
+							))}
+						</div>
+					))}
+				</div>
+			</section>
+		</div>
+	)
+}
+
+function GenerationCard({
+	generation,
+	index,
+}: {
+	generation: GenerationItem
+	index: number
+}) {
+	const [failed, setFailed] = useState(false)
+
+	return (
+		<figure
+			className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-border/70 bg-card/80 shadow-xs duration-700 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
+			style={{ animationDelay: `${index * 150}ms` }}>
+			{failed ? (
+				<div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/15 via-chart-2/15 to-chart-4/15">
+					<UserRound className="size-12 text-muted-foreground/60" />
+				</div>
+			) : (
+				<img
+					src={generation.image}
+					alt={`African ${generation.title.toLowerCase()}`}
+					loading="lazy"
+					onError={() => setFailed(true)}
+					className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+				/>
+			)}
+			<figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-12 text-white">
+				<p className="text-xs font-semibold tracking-[0.14em] text-white/70 uppercase">
+					Generation {index + 1}
+				</p>
+				<p className="mt-1 text-lg font-semibold tracking-tight">
+					{generation.title}
+				</p>
+				<p className="text-sm text-white/80">{generation.caption}</p>
+			</figcaption>
+		</figure>
+	)
+}
 
 export default function Welcome({ canRegister = true }: WelcomeProps) {
 	const { auth } = usePage().props as { auth?: { user?: unknown } }
@@ -153,41 +322,8 @@ export default function Welcome({ canRegister = true }: WelcomeProps) {
 								</span>
 							</div>
 
-							<div className="space-y-4">
-								<div className="rounded-xl border border-border/70 bg-background/90 p-4">
-									<p className="text-xs tracking-[0.14em] text-muted-foreground uppercase">
-										Family Members
-									</p>
-									<p className="mt-2 text-3xl font-semibold tracking-tight">
-										24 Linked
-									</p>
-									<div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-										<div className="h-full w-4/5 rounded-full bg-chart-1 motion-safe:animate-pulse" />
-									</div>
-								</div>
-
-								<div className="grid gap-3 sm:grid-cols-2">
-									<div className="rounded-xl border border-border/70 bg-background/90 p-4">
-										<p className="text-xs tracking-[0.14em] text-muted-foreground uppercase">
-											Largest Branch
-										</p>
-										<p className="mt-2 text-lg font-semibold">Paternal Side</p>
-										<p className="text-sm text-muted-foreground">
-											8 relatives connected
-										</p>
-									</div>
-									<div className="rounded-xl border border-border/70 bg-background/90 p-4">
-										<p className="text-xs tracking-[0.14em] text-muted-foreground uppercase">
-											Latest Invite
-										</p>
-										<p className="mt-2 text-lg font-semibold text-emerald-600 dark:text-emerald-300">
-											Accepted
-										</p>
-										<p className="text-sm text-muted-foreground">
-											1 minute ago
-										</p>
-									</div>
-								</div>
+							<div className="flex justify-center overflow-hidden">
+								<TreeSnapshot />
 							</div>
 						</div>
 
@@ -196,6 +332,27 @@ export default function Welcome({ canRegister = true }: WelcomeProps) {
 						</div>
 					</section>
 				</main>
+
+				<section className="relative mx-auto w-full max-w-7xl px-6 pb-14 lg:px-10">
+					<div className="mb-6 max-w-2xl space-y-2">
+						<h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+							Every generation, connected.
+						</h2>
+						<p className="text-muted-foreground">
+							From great grandparents to the youngest children, keep each
+							generation of your family in one living tree.
+						</p>
+					</div>
+					<div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+						{generations.map((generation, index) => (
+							<GenerationCard
+								key={generation.title}
+								generation={generation}
+								index={index}
+							/>
+						))}
+					</div>
+				</section>
 
 				<section className="relative mx-auto w-full max-w-7xl px-6 pb-14 lg:px-10">
 					<div className="grid gap-4 md:grid-cols-3">
@@ -221,6 +378,10 @@ export default function Welcome({ canRegister = true }: WelcomeProps) {
 						})}
 					</div>
 				</section>
+
+				<footer className="relative mx-auto w-full max-w-7xl px-6 pb-10 lg:px-10">
+					<LegalLinks />
+				</footer>
 			</div>
 		</>
 	)

@@ -39,6 +39,7 @@ class SocialiteService
             return $user;
         }
 
+        // Signing up with Google means agreeing to the terms shown next to the button.
         return User::create([
             'name' => $googleUser->getName() ?: 'Google User',
             'email' => $googleUser->getEmail(),
@@ -46,6 +47,7 @@ class SocialiteService
             'avatar' => $avatarUrl,
             'email_verified_at' => now(),
             'password' => Str::random(40),
+            'terms_accepted_at' => now(),
         ]);
     }
 }

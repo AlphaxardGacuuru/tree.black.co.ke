@@ -29,13 +29,18 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
-        ])->validate();
+            'terms' => ['accepted'],
+        ], [
+            'terms.accepted' => 'Please accept the Terms of Service and Privacy Policy to continue.',
+        ])
+            ->validate();
 
         $user = DB::transaction(function () use ($input) {
             $user = User::create([
                 'name' => $input['name'],
                 'email' => $input['email'],
                 'password' => $input['password'],
+                'terms_accepted_at' => now(),
             ]);
 
             $familyJoinContext = request()->session()->pull('family_join_context');

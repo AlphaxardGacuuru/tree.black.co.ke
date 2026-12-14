@@ -24,6 +24,7 @@ class ReferralTest extends TestCase
             'email' => $email,
             'password' => 'password',
             'password_confirmation' => 'password',
+            'terms' => '1',
         ])
             ->assertRedirect();
     }

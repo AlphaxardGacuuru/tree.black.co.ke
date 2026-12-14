@@ -73,6 +73,9 @@ class GoogleAuthenticationTest extends TestCase
             'google_id' => 'google-user-123',
             'avatar' => 'https://lh3.googleusercontent.com/a/avatar',
         ]);
+        $this->assertNotNull(User::query()
+            ->where('email', 'google-user@example.com')
+            ->value('terms_accepted_at'));
 
         $response->assertRedirect(route('dashboard', absolute: false))
             ->assertInertiaFlash('toast.type', 'success')

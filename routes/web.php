@@ -12,6 +12,11 @@ Route::inertia('/', 'welcome', [
     'canRegister' => Features::enabled(Features::registration()),
 ])->name('home');
 
+Route::inertia('terms', 'terms')
+    ->name('terms');
+Route::inertia('privacy', 'privacy')
+    ->name('privacy');
+
 Route::middleware('guest')->group(function () {
     Route::get('login/google/redirect', [SocialiteController::class, 'redirect'])
         ->name('login.google.redirect');

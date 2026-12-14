@@ -1,6 +1,7 @@
 import { Form, Head } from "@inertiajs/react"
 import { useState } from "react"
 import InputError from "@/components/input-error"
+import TermsConsent from "@/components/legal/terms-consent"
 import PasswordInput from "@/components/password-input"
 import TextLink from "@/components/text-link"
 import { Button } from "@/components/ui/button"
@@ -24,6 +25,8 @@ export default function Register({
 	familyJoin,
 }: Props) {
 	const [googleLoading, setGoogleLoading] = useState(false)
+	const [termsAccepted, setTermsAccepted] = useState(false)
+	const [termsError, setTermsError] = useState<string | undefined>()
 
 	return (
 		<>
@@ -63,6 +66,18 @@ export default function Register({
 											onClick={(event) => {
 												if (googleLoading || processing) {
 													event.preventDefault()
+
+													return
+												}
+
+												// Google sign-up skips the form, so the terms
+												// must be accepted before leaving for Google.
+												if (!termsAccepted) {
+													event.preventDefault()
+													setTermsError(
+														"Please accept the Terms of Service and Privacy Policy to continue with Google."
+													)
+													document.getElementById("terms")?.focus()
 
 													return
 												}
@@ -118,6 +133,7 @@ export default function Register({
 								</div>
 							)}
 
+							{/* Name Start */}
 							<div className="grid gap-2">
 								<Input
 									id="name"
@@ -134,7 +150,9 @@ export default function Register({
 									className="mt-2"
 								/>
 							</div>
+							{/* Name End */}
 
+							{/* Email Start */}
 							<div className="grid gap-2">
 								<Input
 									id="email"
@@ -147,7 +165,9 @@ export default function Register({
 								/>
 								<InputError message={errors.email} />
 							</div>
+							{/* Email End */}
 
+							{/* Password Start */}
 							<div className="grid gap-2">
 								<PasswordInput
 									id="password"
@@ -158,7 +178,9 @@ export default function Register({
 								/>
 								<InputError message={errors.password} />
 							</div>
+							{/* Password End */}
 
+							{/* Password Confirmation Start */}
 							<div className="grid gap-2">
 								<PasswordInput
 									id="password_confirmation"
@@ -170,11 +192,24 @@ export default function Register({
 								/>
 								<InputError message={errors.password_confirmation} />
 							</div>
+							{/* Password Confirmation End */}
+
+							{/* Terms Start */}
+							<TermsConsent
+								checked={termsAccepted}
+								onCheckedChange={(checked) => {
+									setTermsAccepted(checked)
+									setTermsError(undefined)
+								}}
+								error={termsError ?? (termsAccepted ? undefined : errors.terms)}
+								tabIndex={5}
+							/>
+							{/* Terms End */}
 
 							<Button
 								type="submit"
 								className="mt-2 w-full"
-								tabIndex={5}
+								tabIndex={6}
 								data-test="register-user-button">
 								{processing && <Spinner />}
 								Create account
@@ -185,7 +220,7 @@ export default function Register({
 							Already have an account?{" "}
 							<TextLink
 								href={login()}
-								tabIndex={6}>
+								tabIndex={7}>
 								Log in
 							</TextLink>
 						</div>

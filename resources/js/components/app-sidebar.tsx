@@ -1,5 +1,5 @@
 import { Link, usePage } from "@inertiajs/react"
-import { LogIn, Network, UserPlus } from "lucide-react"
+import { FileText, LogIn, Network, ShieldCheck, UserPlus } from "lucide-react"
 import AppLogo from "@/components/app-logo"
 import { NavFooter } from "@/components/nav-footer"
 import { NavMain } from "@/components/nav-main"
@@ -13,7 +13,7 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { dashboard } from "@/routes"
+import { dashboard, privacy, terms } from "@/routes"
 import type { NavItem } from "@/types"
 
 export const mainNavItems: NavItem[] = [
@@ -38,7 +38,18 @@ const referralsNavItem: NavItem = {
 	icon: UserPlus,
 }
 
-const footerNavItems: NavItem[] = []
+const footerNavItems: NavItem[] = [
+	{
+		title: "Terms of Service",
+		href: terms(),
+		icon: FileText,
+	},
+	{
+		title: "Privacy Policy",
+		href: privacy(),
+		icon: ShieldCheck,
+	},
+]
 
 export function AppSidebar() {
 	const { auth } = usePage().props

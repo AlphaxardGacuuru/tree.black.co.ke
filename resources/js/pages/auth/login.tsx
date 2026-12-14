@@ -1,6 +1,7 @@
 import { Form, Head } from "@inertiajs/react"
 import { useState } from "react"
 import InputError from "@/components/input-error"
+import LegalLinks from "@/components/legal/legal-links"
 import PasswordInput from "@/components/password-input"
 import TextLink from "@/components/text-link"
 import { Button } from "@/components/ui/button"
@@ -173,6 +174,8 @@ export default function Login({
 								</TextLink>
 							</div>
 						)}
+
+						<LegalLinks notice="By continuing, you agree to our" />
 					</>
 				)}
 			</Form>

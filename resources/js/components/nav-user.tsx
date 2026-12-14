@@ -1,5 +1,5 @@
 import { Link, router, usePage } from "@inertiajs/react"
-import { LogOut, Settings } from "lucide-react"
+import { Home, LogOut, Settings } from "lucide-react"
 import {
 	SidebarMenu,
 	SidebarMenuButton,
@@ -9,8 +9,13 @@ import {
 } from "@/components/ui/sidebar"
 import { UserInfo } from "@/components/user-info"
 import { useMobileNavigation } from "@/hooks/use-mobile-navigation"
-import { logout } from "@/routes"
+import { home, logout } from "@/routes"
 import { edit } from "@/routes/profile"
+
+const links = [
+	{ title: "Welcome Page", href: home(), icon: Home },
+	{ title: "Settings", href: edit(), icon: Settings },
+]
 
 /**
  * Lines a 16px icon row up with the 32px avatar in NavUser: the extra
@@ -47,20 +52,22 @@ export function NavUser() {
 	return (
 		<SidebarMenu>
 			<SidebarSeparator className="mx-0" />
-			<SidebarMenuItem>
-				<SidebarMenuButton
-					asChild
-					tooltip="Settings"
-					className={AVATAR_ALIGNED_ITEM}>
-					<Link
-						href={edit()}
-						prefetch
-						onClick={closeMobileSidebar}>
-						<Settings />
-						<span>Settings</span>
-					</Link>
-				</SidebarMenuButton>
-			</SidebarMenuItem>
+			{links.map((link) => (
+				<SidebarMenuItem key={link.title}>
+					<SidebarMenuButton
+						asChild
+						tooltip={link.title}
+						className={AVATAR_ALIGNED_ITEM}>
+						<Link
+							href={link.href}
+							prefetch
+							onClick={closeMobileSidebar}>
+							<link.icon />
+							<span>{link.title}</span>
+						</Link>
+					</SidebarMenuButton>
+				</SidebarMenuItem>
+			))}
 			<SidebarMenuItem>
 				<SidebarMenuButton
 					asChild
