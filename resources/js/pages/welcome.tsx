@@ -230,7 +230,7 @@ export default function Welcome({ canRegister = true }: WelcomeProps) {
 				<header className="relative mx-auto flex w-full max-w-7xl items-center justify-between px-6 pt-6 lg:px-10">
 					<AppLogo
 						variant="full"
-						className="h-16 w-auto dark:invert"
+						className="h-16 w-auto"
 					/>
 
 					<nav className="flex items-center gap-2 sm:gap-3">

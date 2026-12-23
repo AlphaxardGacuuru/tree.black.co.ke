@@ -1,4 +1,5 @@
 import AppLogoIcon from "@/components/app-logo-icon"
+import { cn } from "@/lib/utils"
 
 type AppLogoProps = {
 	variant?: "lockup" | "full"
@@ -11,18 +12,25 @@ export default function AppLogo({
 }: AppLogoProps) {
 	if (variant === "full") {
 		return (
-			<img
-				src="/default-monochrome-black.svg"
-				alt="Black Tree Logo"
-				className={className ?? "h-5 w-auto dark:invert"}
-			/>
+			<>
+				<img
+					src="/logo-primary.svg"
+					alt="Black Tree Logo"
+					className={cn(className ?? "h-5 w-auto", "dark:hidden")}
+				/>
+				<img
+					src="/logo-secondary.svg"
+					alt="Black Tree Logo"
+					className={cn(className ?? "h-5 w-auto", "hidden dark:block")}
+				/>
+			</>
 		)
 	}
 
 	return (
 		<>
 			<div className="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-				<AppLogoIcon className="size-5 fill-current text-white dark:text-black" />
+				<AppLogoIcon className="size-5 fill-current text-secondary" />
 			</div>
 			<div className="ml-1 grid flex-1 text-left text-sm">
 				<span className="mb-0.5 truncate leading-tight font-semibold">

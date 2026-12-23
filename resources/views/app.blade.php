@@ -8,7 +8,7 @@
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <meta name="apple-mobile-web-app-title" content="{{ config('app.name', 'Money Black') }}">
         <meta name="mobile-web-app-capable" content="yes">
-        <meta name="theme-color" content="#171717">
+        <meta name="theme-color" content="#6B352A">
         <meta name="description" content="Track accounts, categories, transactions, and budget totals from one installable app.">
 
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}

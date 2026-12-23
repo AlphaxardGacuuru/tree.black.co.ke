@@ -38,7 +38,7 @@ export default function LegalDocument({ title, intro, sections }: Props) {
 						</Link>
 						<AppLogo
 							variant="full"
-							className="h-10 w-auto dark:invert"
+							className="h-10 w-auto"
 						/>
 					</header>
 
