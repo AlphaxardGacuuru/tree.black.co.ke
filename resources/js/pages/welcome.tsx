@@ -143,7 +143,7 @@ function TreeSnapshot() {
 					<h1 className="text-3xl font-light">Family Tree</h1>
 					<div className="flex items-center gap-2">
 						<Button>Invite Member</Button>
-						<Button variant="outline">Add Relationship</Button>
+						<Button variant="secondary">Add Relationship</Button>
 					</div>
 				</div>
 				<div className="my-6 flex flex-col items-center gap-8 pt-4">
@@ -245,7 +245,7 @@ export default function Welcome({ canRegister = true }: WelcomeProps) {
 							<>
 								<Link
 									href={login()}
-									className="inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium transition-colors hover:border-border hover:bg-accent">
+									className="inline-flex items-center rounded-md border border-border/80 bg-card/70 px-4 py-2 text-sm font-medium shadow-xs backdrop-blur transition-colors hover:bg-accent">
 									Log in
 								</Link>
 								{canRegister && (
@@ -279,7 +279,7 @@ export default function Welcome({ canRegister = true }: WelcomeProps) {
 						<div className="flex flex-wrap items-center gap-3 pt-2">
 							<Link
 								href={auth?.user ? dashboard() : login()}
-								className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-primary/90">
+								className="inline-flex items-center gap-2 rounded-md border border-primary bg-card/80 px-5 py-2.5 text-sm font-semibold text-primary shadow-sm backdrop-blur transition-transform hover:-translate-y-0.5 hover:bg-primary/10 dark:border-foreground dark:text-foreground">
 								{auth?.user
 									? "Open family dashboard"
 									: "Start your family tree"}

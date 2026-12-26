@@ -10,8 +10,8 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog"
 import { Spinner } from "@/components/ui/spinner"
-import { useIsMobile } from "@/hooks/use-mobile"
 import { usePwaInstall } from "@/hooks/use-pwa-install"
+import { isMobileDevice } from "@/lib/device"
 import toast from "@/lib/toast"
 
 const DISMISSED_KEY = "install-prompt-dismissed"
@@ -22,7 +22,6 @@ function wasDismissedThisSession(): boolean {
 
 export default function InstallAppOnboardingModal() {
 	const { canInstall, install, isInstalled } = usePwaInstall()
-	const isMobile = useIsMobile()
 
 	const [open, setOpen] = useState(false)
 	const [processing, setProcessing] = useState(false)
@@ -38,8 +37,8 @@ export default function InstallAppOnboardingModal() {
 			return
 		}
 
-		setOpen(isMobile)
-	}, [isInstalled, canInstall, isMobile])
+		setOpen(isMobileDevice())
+	}, [isInstalled, canInstall])
 
 	async function handleInstall() {
 		setProcessing(true)
@@ -88,7 +87,7 @@ export default function InstallAppOnboardingModal() {
 				<DialogFooter className="sm:justify-center">
 					<Button
 						type="button"
-						variant="outline"
+						variant="secondary"
 						disabled={processing}
 						onClick={handleSkip}>
 						Not now

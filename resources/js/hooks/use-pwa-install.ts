@@ -1,4 +1,7 @@
-import { useSyncExternalStore } from "react"
+import { useEffect, useSyncExternalStore } from "react"
+import OnboardingController from "@/actions/App/Http/Controllers/OnboardingController"
+import Axios from "@/lib/axios"
+import { isStandalone } from "@/lib/device"
 
 type BeforeInstallPromptEvent = Event & {
 	prompt: () => Promise<void>
@@ -18,16 +21,26 @@ function notify(): void {
 	listeners.forEach((listener) => listener())
 }
 
-function computeIsInstalled(): boolean {
-	return (
-		window.matchMedia("(display-mode: standalone)").matches ||
-		("standalone" in navigator &&
-			Boolean((navigator as Navigator & { standalone?: boolean }).standalone))
-	)
+// Only ever fires from the browser's own appinstalled event or an "accepted"
+// prompt outcome, so the server can trust it as a genuine install. Guarded
+// so a redundant appinstalled-after-accepted firing (common) doesn't send
+// the request twice.
+let hasRecordedInstall = false
+
+function recordInstalled(): void {
+	if (hasRecordedInstall) {
+		return
+	}
+
+	hasRecordedInstall = true
+
+	Axios.post(OnboardingController.recordPwaInstalled.url()).catch(() => {
+		hasRecordedInstall = false
+	})
 }
 
 if (typeof window !== "undefined") {
-	installed = computeIsInstalled()
+	installed = isStandalone()
 
 	window.addEventListener("beforeinstallprompt", (event) => {
 		event.preventDefault()
@@ -38,6 +51,7 @@ if (typeof window !== "undefined") {
 	window.addEventListener("appinstalled", () => {
 		deferredPrompt = null
 		installed = true
+		recordInstalled()
 		notify()
 	})
 }
@@ -76,6 +90,7 @@ async function install(): Promise<boolean> {
 
 	if (choice.outcome === "accepted") {
 		installed = true
+		recordInstalled()
 	}
 
 	notify()
@@ -100,4 +115,21 @@ export function usePwaInstall() {
 		install,
 		isInstalled,
 	}
+}
+
+/**
+ * Adding the app to the home screen on an iPhone or iPad never tells the
+ * page, and a guest who installs (MobileInstallGate only stops signed-in
+ * users) has no account to save it on. Record it the first time the
+ * installed app runs signed in instead.
+ */
+export function useRecordInstallOnLaunch(
+	userId: string | number | undefined,
+	pwaInstalledAt: string | null | undefined
+): void {
+	useEffect(() => {
+		if (userId && !pwaInstalledAt && isStandalone()) {
+			recordInstalled()
+		}
+	}, [userId, pwaInstalledAt])
 }

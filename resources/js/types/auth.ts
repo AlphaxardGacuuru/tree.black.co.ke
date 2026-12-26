@@ -5,6 +5,8 @@ export type User = {
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
+    pwa_installed_at?: string | null;
+    push_subscriptions_count?: number;
     created_at: string;
     updated_at: string;
     [key: string]: unknown;

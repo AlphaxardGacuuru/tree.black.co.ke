@@ -379,7 +379,7 @@ export default function DashboardPage() {
 								{/* Manual relationship Trigger Start */}
 								<DialogTrigger asChild>
 									<Button
-										variant="outline"
+										variant="secondary"
 										className="cursor-pointer"
 										disabled={!tree}>
 										Add Relationship
@@ -750,7 +750,7 @@ export default function DashboardPage() {
 					</DialogHeader>
 					<div className="flex justify-end gap-2 pt-2">
 						<Button
-							variant="outline"
+							variant="secondary"
 							className="cursor-pointer"
 							onClick={() => {
 								setIsDeleteConfirmOpen(false)

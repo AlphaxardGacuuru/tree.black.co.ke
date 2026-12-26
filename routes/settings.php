@@ -24,5 +24,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
 
+    Route::inertia('settings/notifications', 'settings/notifications')->name('notifications.edit');
+
     Route::get('settings/referrals', [ReferralController::class, 'edit'])->name('referrals.edit');
 });

@@ -45,6 +45,9 @@ class HandleInertiaRequests extends Middleware
                     ...$user->toArray(),
                     'avatar' => $user->avatar,
                     'two_factor_enabled' => $user->two_factor_confirmed_at !== null,
+                    'push_subscriptions_count' => $user
+                        ->pushSubscriptions()
+                        ->count(),
                 ] : null,
                 'can_view_user_logins' => (bool) $user?->can('viewUserLogins'),
                 'can_view_referrals' => (bool) $user?->can('viewReferrals'),

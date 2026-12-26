@@ -65,6 +65,78 @@ registerRoute(
 	new NetworkFirst({ cacheName: "webmanifest" })
 )
 
+// ─── Web push notifications ───────────────────────────────────────────────────
+
+type PushPayload = {
+	title?: string
+	body?: string
+	icon?: string
+	badge?: string
+	tag?: string
+	data?: { url?: string }
+}
+
+// Every push must show a notification: Safari cancels the subscription of a
+// site whose pushes show nothing, and Chrome shows its own "updated in the
+// background" message instead. So a push with no data, or data that isn't
+// JSON, still shows something.
+function readPayload(data: PushMessageData | null): PushPayload {
+	if (!data) {
+		return {}
+	}
+
+	try {
+		return data.json() as PushPayload
+	} catch {
+		return { body: data.text() }
+	}
+}
+
+self.addEventListener("push", (event) => {
+	const payload = readPayload(event.data)
+
+	event.waitUntil(
+		self.registration.showNotification(payload.title ?? "Black Tree", {
+			body: payload.body,
+			icon: payload.icon ?? "/android-chrome-192x192.png",
+			badge: payload.badge ?? "/android-chrome-192x192.png",
+			tag: payload.tag,
+			data: payload.data,
+		})
+	)
+})
+
+// Opens the notification's url, or focuses a tab already showing it.
+function openTargetUrl(url: string) {
+	const target = new URL(url, self.location.origin)
+
+	return self.clients
+		.matchAll({ type: "window", includeUncontrolled: true })
+		.then((clients) => {
+			const existing = clients.find(
+				(client) => new URL(client.url).pathname === target.pathname
+			)
+
+			if (existing) {
+				return existing.focus()
+			}
+
+			return self.clients.openWindow(target.href)
+		})
+}
+
+self.addEventListener("notificationclick", (event) => {
+	event.notification.close()
+
+	const url = (event.notification.data as PushPayload["data"])?.url
+
+	if (!url) {
+		return
+	}
+
+	event.waitUntil(openTargetUrl(url))
+})
+
 // ─── Offline page ─────────────────────────────────────────────────────────────
 // Shown instead of the browser's own error page when a page can't be loaded
 // and has no cached copy (never visited, or expired). public/offline.html

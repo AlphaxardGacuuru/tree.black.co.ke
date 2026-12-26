@@ -7,23 +7,25 @@ import AppLayout from "@/layouts/app-layout"
 import AuthLayout from "@/layouts/auth-layout"
 import SettingsLayout from "@/layouts/settings/layout"
 import { AppProvider } from "@/contexts/AppContext"
-import InstallAppOnboardingModal from "@/components/install-app-onboarding-modal"
+import { MobileInstallGate } from "@/components/mobile-install-gate"
 import toast from "@/lib/toast"
 
 const appName = import.meta.env.VITE_APP_NAME || "Laravel"
 
 createInertiaApp({
 	title: (title) => (title ? `${title} - ${appName}` : appName),
+	// MobileInstallGate wraps every page, so signed-in phones and tablets get
+	// the install screen instead in a browser tab.
 	layout: (name) => {
 		switch (true) {
 			case ["welcome", "terms", "privacy"].includes(name):
-				return null
+				return MobileInstallGate
 			case name.startsWith("auth/"):
-				return AuthLayout
+				return [MobileInstallGate, AuthLayout]
 			case name.startsWith("settings/"):
-				return [AppLayout, SettingsLayout]
+				return [MobileInstallGate, AppLayout, SettingsLayout]
 			default:
-				return AppLayout
+				return [MobileInstallGate, AppLayout]
 		}
 	},
 	strictMode: true,
@@ -33,7 +35,6 @@ createInertiaApp({
 				<TooltipProvider delayDuration={0}>
 					{app}
 					<Toaster />
-					<InstallAppOnboardingModal />
 				</TooltipProvider>
 			</AppProvider>
 		)

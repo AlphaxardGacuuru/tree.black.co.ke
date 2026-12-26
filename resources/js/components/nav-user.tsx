@@ -1,4 +1,4 @@
-import { Link, router, usePage } from "@inertiajs/react"
+import { Link, usePage } from "@inertiajs/react"
 import { Home, LogOut, Settings } from "lucide-react"
 import {
 	SidebarMenu,
@@ -8,7 +8,7 @@ import {
 	useSidebar,
 } from "@/components/ui/sidebar"
 import { UserInfo } from "@/components/user-info"
-import { useMobileNavigation } from "@/hooks/use-mobile-navigation"
+import { useLogout } from "@/hooks/use-logout"
 import { home, logout } from "@/routes"
 import { edit } from "@/routes/profile"
 
@@ -32,7 +32,7 @@ export const AVATAR_ALIGNED_ITEM = "pl-4 gap-4"
 export function NavUser() {
 	const { auth } = usePage().props
 	const { isMobile, setOpenMobile } = useSidebar()
-	const cleanup = useMobileNavigation()
+	const handleLogout = useLogout()
 
 	if (!auth.user) {
 		return null
@@ -42,11 +42,6 @@ export function NavUser() {
 		if (isMobile) {
 			setOpenMobile(false)
 		}
-	}
-
-	function handleLogout(): void {
-		cleanup()
-		router.flushAll()
 	}
 
 	return (
