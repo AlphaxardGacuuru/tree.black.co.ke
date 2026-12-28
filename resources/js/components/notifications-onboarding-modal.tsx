@@ -24,9 +24,9 @@ function wasDismissedThisSession(): boolean {
 
 /**
  * Asks a signed-in user to turn on notifications, but only once the app is
- * installed and running on its own (never in a browser tab). The install
- * prompt only shows while the app isn't installed, so the two never stack.
- * Settings > Notifications does the same on purpose, from anywhere.
+ * installed and running on its own (never in a browser tab), where the
+ * install screen never shows. Settings > Notifications does the same on
+ * purpose, from anywhere.
  */
 export default function NotificationsOnboardingModal() {
 	const { isSupported, permission, subscribe } = usePushNotifications()

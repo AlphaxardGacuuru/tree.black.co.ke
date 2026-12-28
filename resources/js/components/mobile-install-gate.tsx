@@ -3,7 +3,6 @@ import { CheckCircle2, Download } from "lucide-react"
 import { useMemo, useState } from "react"
 import type { ReactNode } from "react"
 import AppLogo from "@/components/app-logo"
-import InstallAppOnboardingModal from "@/components/install-app-onboarding-modal"
 import LegalLinks from "@/components/legal/legal-links"
 import ManualInstallSteps from "@/components/manual-install-steps"
 import { Button } from "@/components/ui/button"
@@ -26,8 +25,8 @@ const OPEN_IN_BROWSER = [
 /**
  * On phones and tablets signed-in users only get the app installed: in a
  * browser tab every page except OPEN_IN_BROWSER is replaced by the install
- * screen. Guests browse and sign in as usual, and desktop browsers are left
- * alone. Used as the outermost layout of every page.
+ * screen, which can't be dismissed. Guests browse and sign in as usual, and
+ * desktop browsers are left alone. Used as the outermost layout of every page.
  */
 export function MobileInstallGate({ children }: { children: ReactNode }) {
 	const { url, props } = usePage()
@@ -44,18 +43,8 @@ export function MobileInstallGate({ children }: { children: ReactNode }) {
 		return children
 	}
 
-	// Guests and exempt pages still get asked to install, without being
-	// blocked.
-	if (
-		!props.auth.user ||
-		OPEN_IN_BROWSER.some((path) => path.test(pathname))
-	) {
-		return (
-			<>
-				{children}
-				<InstallAppOnboardingModal />
-			</>
-		)
+	if (!props.auth.user || OPEN_IN_BROWSER.some((path) => path.test(pathname))) {
+		return children
 	}
 
 	return <InstallScreen />
